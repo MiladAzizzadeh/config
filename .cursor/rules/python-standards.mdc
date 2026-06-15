@@ -1,0 +1,139 @@
+---
+description: 
+globs: **/*.py
+alwaysApply: false
+---
+
+# استانداردهای پایتون
+
+## Type Hints (اجباری)
+
+- همهٔ پارامترها و مقدار بازگشتی توابع و متدها باید type hint داشته باشند.
+- برای `None` از `-> None` استفاده کن.
+- برای انواع پیچیده از `from __future__ import annotations` یا `typing` استفاده کن.
+
+```python
+# ❌ بد
+def greet(name):
+    return f"سلام, {name}!"
+
+# ✅ خوب
+def greet(name: str) -> str:
+    return f"سلام, {name}!"
+```
+
+## Docstring فارسی (اجباری)
+
+- هر تابع و متد عمومی باید docstring فارسی داشته باشد.
+- توابع تست (`test_*`) و fixtureهای pytest هم docstring فارسی دارند؛ رفتاری که تست می‌کند را توضیح بده.
+- یک خط برای توابع ساده؛ برای توابع پیچیده‌تر، Args/Returns فارسی بنویس.
+- docstring ماژول (بالای فایل) هم فارسی باشد.
+
+```python
+def add_task(title: str) -> dict:
+    """یک تسک جدید با عنوان داده‌شده اضافه می‌کند و آن را برمی‌گرداند."""
+    ...
+
+
+def test_add_task():
+    """تسک‌های جدید id، title و done=False دارند."""
+    ...
+```
+
+## تست با pytest
+
+- فریم‌ورک تست: **pytest** (نه unittest).
+- فایل‌های تست در پوشهٔ `tests/` با نام `test_*.py`.
+- نام توابع تست: `test_<رفتار>`.
+- از `@pytest.fixture` برای setup/teardown استفاده کن.
+- هر تابع تست و fixture باید docstring فارسی داشته باشد.
+- تست‌ها باید رفتار واقعی را پوشش دهند، نه فقط assertهای بدیهی.
+
+```python
+import pytest
+from mymodule import add_task, reset_tasks
+
+
+@pytest.fixture(autouse=True)
+def _clean_state():
+    """قبل و بعد از هر تست، وضعیت تسک‌ها را ریست می‌کند."""
+    reset_tasks()
+    yield
+    reset_tasks()
+
+
+def test_add_task():
+    """تسک‌های اضافه‌شده عنوان داده‌شده را حفظ می‌کنند."""
+    task = add_task("خرید")
+    assert task["title"] == "خرید"
+```
+
+## اجرای تست‌ها
+
+### آماده‌سازی محیط
+
+از ریشهٔ پروژه (`config/`):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### همهٔ تست‌ها
+
+```bash
+# از ریشهٔ پروژه — همهٔ تست‌ها (examples + todo_cli)
+.venv/bin/pytest
+
+# با خروجی verbose
+.venv/bin/pytest -v
+```
+
+### تست یک ماژول
+
+```bash
+# فقط examples
+.venv/bin/pytest examples/
+
+# فقط todo_cli
+.venv/bin/pytest todo_cli/
+```
+
+### تست یک فایل یا تابع
+
+```bash
+.venv/bin/pytest examples/test_hello.py
+.venv/bin/pytest todo_cli/tests/test_tasks.py
+
+# یک تابع مشخص
+.venv/bin/pytest examples/test_hello.py::test_divide_positive -v
+```
+
+### فیلتر و دیباگ
+
+```bash
+# تست‌هایی که نامشان شامل «divide» است
+.venv/bin/pytest -k divide
+
+# توقف در اولین شکست
+.venv/bin/pytest -x
+
+# نمایش printها
+.venv/bin/pytest -s
+```
+
+### ساختار تست‌ها در این پروژه
+
+| مسیر | توضیح |
+|------|--------|
+| `examples/test_hello.py` | تست‌های کنار ماژول `hello.py` |
+| `todo_cli/tests/test_tasks.py` | تست‌های پکیج `todo_cli` در پوشهٔ `tests/` |
+
+> **نکته:** همیشه از `.venv/bin/pytest` (یا پس از `source .venv/bin/activate` از `pytest`) استفاده کن؛ `python3 -m pytest` بدون فعال‌سازی venv ممکن است pytest نصب‌شده نداشته باشد.
+
+## چک‌لیست قبل از اتمام کار
+
+- [ ] type hint روی همهٔ پارامترها و return
+- [ ] docstring فارسی روی توابع، تست‌ها و fixtureهای جدید/ویرایش‌شده
+- [ ] تست pytest برای رفتار جدید یا تغییر یافته

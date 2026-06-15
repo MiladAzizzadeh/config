@@ -1,0 +1,94 @@
+---
+description: Python standards for todo_cli — same as python-standards, but English docstrings
+globs: todo_cli/**/*.py
+alwaysApply: false
+---
+
+# Python Standards (`todo_cli/`)
+
+Applies only to files under `todo_cli/`. Follow all rules in `python-standards.mdc` **except** docstrings: use **English** here instead of Persian.
+
+## Type Hints (required)
+
+- Every function and method parameter and return value must have type hints.
+- Use `-> None` for functions that return nothing.
+- For complex types, use `from __future__ import annotations` or `typing`.
+
+```python
+# ❌ BAD
+def greet(name):
+    return f"Hello, {name}!"
+
+# ✅ GOOD
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+```
+
+## English Docstrings (required)
+
+- Every public function and method must have an **English** docstring.
+- Test functions (`test_*`) and pytest fixtures also use English docstrings; describe the behavior under test.
+- One line for simple functions; use Args/Returns for more complex ones.
+- Module docstrings (top of file) must be in English.
+
+```python
+def add_task(title: str) -> dict:
+    """Add a new task with the given title and return it."""
+    ...
+
+
+def test_add_task():
+    """New tasks have id, title, and done=False."""
+    ...
+```
+
+## Testing with pytest
+
+- Test framework: **pytest** (not unittest).
+- Test files live in `tests/` and are named `test_*.py`.
+- Test function names: `test_<behavior>`.
+- Use `@pytest.fixture` for setup/teardown.
+- Every test function and fixture must have an **English** docstring.
+- Tests should cover real behavior, not only trivial asserts.
+
+```python
+import pytest
+from todo_cli.tasks import add_task, reset_tasks
+
+
+@pytest.fixture(autouse=True)
+def _clean_state():
+    """Reset task state before and after each test."""
+    reset_tasks()
+    yield
+    reset_tasks()
+
+
+def test_add_task():
+    """Added tasks keep the given title."""
+    task = add_task("buy milk")
+    assert task["title"] == "buy milk"
+```
+
+## Running Tests
+
+From the project root (`config/`):
+
+```bash
+# todo_cli only
+.venv/bin/pytest todo_cli/
+
+# single file
+.venv/bin/pytest todo_cli/tests/test_tasks.py
+
+# verbose
+.venv/bin/pytest todo_cli/ -v
+```
+
+Use `.venv/bin/pytest` (or `pytest` after `source .venv/bin/activate`); do not rely on `python3 -m pytest` without the venv.
+
+## Pre-completion Checklist
+
+- [ ] Type hints on all parameters and return values
+- [ ] **English** docstrings on new/edited functions, tests, and fixtures
+- [ ] pytest coverage for new or changed behavior
