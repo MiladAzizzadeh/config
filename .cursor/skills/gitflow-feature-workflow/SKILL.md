@@ -20,6 +20,7 @@ Deliver a feature end-to-end: branch from `develop`, implement with tests, commi
 - Never run destructive git commands (`reset --hard`, `clean -fdx`, force-push, branch deletion of unmerged work) without explicit user approval.
 - During this workflow, commits at logical checkpoints are expected — not optional.
 - Stage only relevant files. Avoid `git add .` / `git add -A` unless the change truly spans the whole tree.
+- For `todo_cli/`: run a **preflight** pytest on the dirty tree **before** editing. Never fix pre-existing test failures from `git diff` or code inspection — delegate to `pytest-fixer`.
 
 ## Quick Checklist
 
@@ -30,6 +31,7 @@ Feature Progress:
 - [ ] Detect project setup (test command, scopes)
 - [ ] Ensure git repo with main + develop
 - [ ] Create feature branch from develop
+- [ ] Preflight test baseline on dirty tree (todo_cli: pytest-fixer if failing)
 - [ ] Implement feature + tests
 - [ ] Commit at logical checkpoints (Conventional Commits)
 - [ ] Run test suite — all pass (use pytest-fixer for todo_cli failures)
@@ -107,6 +109,27 @@ Branch naming: `feature/<kebab-case-short-name>` — short, descriptive, lowerca
 
 Examples: `feature/add-user-auth`, `feature/fix-checkout-race`
 
+## Step 3.5: Preflight Test Baseline (`todo_cli/` only)
+
+When the feature will touch files under `todo_cli/`, establish a green baseline **before** any implementation edit:
+
+```bash
+.venv/bin/pytest todo_cli/ -v
+```
+
+Run this on the **current working tree** — including unstaged or staged changes. Do not stash, revert, or "fix while you're here" before running.
+
+**If any test fails:**
+
+1. Launch **`pytest-fixer`** via the Task tool (`subagent_type="pytest-fixer"`).
+2. Do **not** fix failures yourself from `git diff`, reading test source, or traceback analysis.
+3. Re-run preflight until all pass.
+4. Optionally commit baseline fixes separately (`fix(<scope>): ...` or `test(<scope>): ...`) before feature work.
+
+**If all pass**, proceed to Step 4.
+
+> **Why:** A dirty tree with a broken test (e.g. wrong assertion in `test_add_task`) must surface through pytest and `pytest-fixer`, not be silently corrected during feature implementation.
+
 ## Step 4: Implement and Commit
 
 1. Implement the feature.
@@ -159,7 +182,7 @@ go test ./...
 3. Commit fixes with `fix(<scope>): ...` or `test(<scope>): ...` at logical checkpoints.
 4. Re-run the scoped test command yourself to confirm, then proceed.
 
-Do **not** manually debug `todo_cli` pytest failures unless the subagent is unavailable or fails to resolve the issue.
+Do **not** manually debug `todo_cli` pytest failures unless the subagent is unavailable or fails to resolve the issue. This applies to **both** preflight (Step 3.5) and post-implement (Step 5) runs.
 
 **If tests fail elsewhere** (not `todo_cli/`):
 

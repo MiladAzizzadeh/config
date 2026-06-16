@@ -15,13 +15,29 @@ The [mandatory-rule-workflow.mdc](.cursor/rules/mandatory-rule-workflow.mdc) rul
 
 When both rules could apply, `todo_cli` standards override docstring language.
 
-## 2. Implement with tests
+## 2. Preflight test baseline (`todo_cli/` only)
+
+Before editing any file under `todo_cli/`, run the current test suite on the **dirty working tree** (do not stash or revert unstaged changes first):
+
+```bash
+.venv/bin/pytest todo_cli/ -v
+```
+
+| Result | Action |
+|--------|--------|
+| All pass | Proceed to implement |
+| Any fail | Launch **`pytest-fixer`** — do **not** fix failures yourself from `git diff`, code reading, or traceback analysis |
+| After pytest-fixer | Re-run preflight until green, **then** implement |
+
+Never "clean up" a broken test as part of feature work. Preflight failures are a separate fix cycle handled only by `pytest-fixer`.
+
+## 3. Implement with tests
 
 - Add or update pytest tests for new or changed behavior.
 - Use type hints on all parameters and return values.
 - Match existing code style and conventions in the target directory.
 
-## 3. Verify before finishing
+## 4. Verify before finishing
 
 Run tests from the project root:
 
@@ -35,7 +51,7 @@ Run tests from the project root:
 
 Complete the checklist at the bottom of each applicable rule before marking work done.
 
-## 4. Git workflow
+## 5. Git workflow
 
 For features, follow the gitflow skill at `.cursor/skills/gitflow-feature-workflow/SKILL.md`:
 
@@ -49,7 +65,8 @@ When the gitflow skill runs on this repo and the feature touches `todo_cli/`:
 
 | Step | Subagent | When |
 |------|----------|------|
-| Test loop | `pytest-fixer` | `.venv/bin/pytest todo_cli/` fails — delegate fixes; do not hand-debug unless the subagent cannot resolve |
+| Preflight (before edit) | `pytest-fixer` | `.venv/bin/pytest todo_cli/` fails on the dirty tree — fix baseline before implementing |
+| Post-implement test loop | `pytest-fixer` | `.venv/bin/pytest todo_cli/` fails after changes — delegate fixes; do not hand-debug unless the subagent cannot resolve |
 | Pre-merge review | `todo-reviewer` | After tests pass — `readonly=true`; fix all **critical** findings before merge gate |
 
 Definitions: [.cursor/agents/pytest-fixer.md](.cursor/agents/pytest-fixer.md), [.cursor/agents/todo-reviewer.md](.cursor/agents/todo-reviewer.md)

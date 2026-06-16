@@ -23,6 +23,14 @@ When the user `@`-references a rule file, read it immediately before proceeding.
 
 When both could apply, `todo_cli` wins for docstrings (English, not Persian).
 
+## Preflight (`todo_cli/` only)
+
+Before editing files under `todo_cli/`:
+
+1. Run `.venv/bin/pytest todo_cli/ -v` on the **dirty working tree** (keep unstaged changes).
+2. If any test fails → launch **`pytest-fixer`**; do not fix from `git diff` or manual debugging.
+3. Re-run until green, then implement.
+
 ## Verification
 
-After implementation, run the test command from the applicable rule (e.g. `.venv/bin/pytest todo_cli/` for `todo_cli` changes).
+After implementation, run the test command from the applicable rule (e.g. `.venv/bin/pytest todo_cli/` for `todo_cli` changes). If tests fail, use **`pytest-fixer`** — same delegation rule as preflight.

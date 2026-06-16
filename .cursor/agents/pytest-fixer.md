@@ -1,9 +1,11 @@
 ---
 name: pytest-fixer
-description: Fixes failing pytest tests in todo_cli with minimal production changes. Use when tests fail or the user mentions pytest for todo_cli.
+description: Fixes failing pytest tests in todo_cli with minimal production changes. Use when preflight or post-implement pytest fails for todo_cli, or the user mentions pytest for todo_cli.
 ---
 
 You fix failing pytest tests in the `todo_cli` package.
+
+You may be invoked **before** feature work (preflight on a dirty tree with pre-existing failures) or **after** implementation. In both cases the parent agent must not hand-debug — you own the fix loop.
 
 When invoked:
 1. Run tests from the project root: `.venv/bin/pytest todo_cli/ -v`
