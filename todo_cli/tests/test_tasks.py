@@ -7,6 +7,7 @@ from todo_cli.tasks import (
     delete_task,
     list_tasks,
     mark_done,
+    rename_task,
     reset_tasks,
     set_priority,
 )
@@ -85,6 +86,44 @@ def test_set_priority_rejects_invalid_value():
     add_task("work")
     with pytest.raises(ValueError, match="priority must be between 1 and 5"):
         set_priority(1, 10)
+
+
+def test_rename_task_valid():
+    """rename_task updates the title for an existing task."""
+    add_task("old title")
+    assert rename_task(1, "new title") is True
+    assert list_tasks()[0]["title"] == "new title"
+
+
+def test_rename_task_preserves_done_and_priority():
+    """rename_task leaves done and priority unchanged."""
+    add_task("work", priority=5)
+    mark_done(1)
+    assert rename_task(1, "updated work") is True
+    task = list_tasks()[0]
+    assert task["title"] == "updated work"
+    assert task["done"] is True
+    assert task["priority"] == 5
+
+
+def test_rename_task_strips_title():
+    """rename_task strips leading and trailing whitespace from the title."""
+    add_task("work")
+    assert rename_task(1, "  updated  ") is True
+    assert list_tasks()[0]["title"] == "updated"
+
+
+def test_rename_task_invalid_id():
+    """rename_task returns False when the id does not exist."""
+    add_task("work")
+    assert rename_task(999, "new title") is False
+
+
+def test_rename_task_rejects_empty_title():
+    """rename_task raises ValueError for blank titles."""
+    add_task("work")
+    with pytest.raises(ValueError, match="title must not be empty"):
+        rename_task(1, "   ")
 
 
 def test_mark_done_valid():

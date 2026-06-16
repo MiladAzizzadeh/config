@@ -9,12 +9,13 @@ from todo_cli.tasks import (
     delete_task,
     list_tasks,
     mark_done,
+    rename_task,
     set_priority,
 )
 
 
 def main() -> None:
-    """Parse CLI arguments and run add, list, done, delete, or priority commands."""
+    """Parse CLI arguments and run add, list, done, delete, priority, or rename commands."""
     parser = argparse.ArgumentParser(description="Todo CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -43,6 +44,10 @@ def main() -> None:
 
     delete_parser = sub.add_parser("delete", help="حذف تسک")
     delete_parser.add_argument("task_id", type=int, help="شناسه تسک")
+
+    rename_parser = sub.add_parser("rename", help="تغییر نام تسک")
+    rename_parser.add_argument("task_id", type=int, help="شناسه تسک")
+    rename_parser.add_argument("title", help="عنوان جدید")
 
     args = parser.parse_args()
 
@@ -79,6 +84,16 @@ def main() -> None:
     elif args.command == "delete":
         if delete_task(args.task_id):
             print(f"تسک {args.task_id} حذف شد.")
+        else:
+            print(f"تسک {args.task_id} پیدا نشد.")
+    elif args.command == "rename":
+        try:
+            updated = rename_task(args.task_id, args.title)
+        except ValueError as exc:
+            print(f"خطا: {exc}")
+            return
+        if updated:
+            print(f"نام تسک {args.task_id} تغییر کرد.")
         else:
             print(f"تسک {args.task_id} پیدا نشد.")
 

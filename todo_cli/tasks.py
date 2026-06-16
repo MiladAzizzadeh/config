@@ -73,6 +73,18 @@ def set_priority(task_id: int, priority: int) -> bool:
     return False
 
 
+def rename_task(task_id: int, title: str) -> bool:
+    """Update the title of the task with the given id; return False if not found."""
+    cleaned_title = title.strip()
+    if not cleaned_title:
+        raise ValueError("title must not be empty")
+    for task in _tasks:
+        if task["id"] == task_id:
+            task["title"] = cleaned_title
+            return True
+    return False
+
+
 def delete_task(task_id: int) -> bool:
     """Remove the task with the given id; return False if not found."""
     for index, task in enumerate(_tasks):

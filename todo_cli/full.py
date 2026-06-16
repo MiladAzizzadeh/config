@@ -1,17 +1,27 @@
 """Interactive Todo CLI with a text menu."""
 
-from todo_cli.tasks import MAX_PRIORITY, MIN_PRIORITY, add_task, delete_task, list_tasks, mark_done, set_priority
+from todo_cli.tasks import (
+    MAX_PRIORITY,
+    MIN_PRIORITY,
+    add_task,
+    delete_task,
+    list_tasks,
+    mark_done,
+    rename_task,
+    set_priority,
+)
 
 
 def main() -> None:
-    """Run the interactive add/list/done/delete/priority/exit menu loop."""
+    """Run the interactive add/list/done/delete/priority/rename/exit menu loop."""
     while True:
         print("1. افزودن تسک")
         print("2. لیست تسک‌ها")
         print("3. علامت‌زدن تسک به انجام‌شده")
         print("4. حذف تسک")
         print("5. تغییر اولویت تسک")
-        print("6. خروج")
+        print("6. تغییر نام تسک")
+        print("7. خروج")
         choice = input("انتخاب کنید: ")
         if choice == "1":
             try:
@@ -63,6 +73,19 @@ def main() -> None:
                 else:
                     print("ورودی نامعتبر است.")
         elif choice == "6":
+            try:
+                task_id = int(input("شناسه تسک: "))
+                title = input("عنوان جدید: ")
+                if rename_task(task_id, title):
+                    print(f"نام تسک {task_id} تغییر کرد.")
+                else:
+                    print(f"تسک {task_id} پیدا نشد.")
+            except ValueError as exc:
+                if str(exc).startswith("title must not"):
+                    print(f"خطا: {exc}")
+                else:
+                    print("ورودی نامعتبر است.")
+        elif choice == "7":
             break
         else:
             print("انتخاب نامعتبر است.")
