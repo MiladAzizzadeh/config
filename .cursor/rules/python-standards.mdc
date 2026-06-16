@@ -1,5 +1,5 @@
 ---
-description: 
+description: استانداردهای پایتون — type hint، docstring فارسی، pytest
 globs: **/*.py
 alwaysApply: false
 ---

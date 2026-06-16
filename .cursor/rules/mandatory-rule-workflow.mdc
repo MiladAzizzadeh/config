@@ -1,0 +1,28 @@
+---
+description: Before coding — read and apply scoped project rules
+alwaysApply: true
+---
+
+# Mandatory Rule Workflow
+
+Before editing, implementing, or reviewing any code in this repo:
+
+1. Identify target paths (files or directories you will touch).
+2. **Read** matching rule files in `.cursor/rules/` with the Read tool — do not rely on memory or injected summaries alone.
+3. Apply every requirement from those rules (type hints, docstrings, pytest, commit style).
+4. Before finishing, complete the checklist at the bottom of each applicable rule.
+
+When the user `@`-references a rule file, read it immediately before proceeding.
+
+## Scope map
+
+| Target path | Rule file to read |
+|-------------|-------------------|
+| `todo_cli/**` | `.cursor/rules/todo-cli-python-standards.mdc` |
+| Other `**/*.py` | `.cursor/rules/python-standards.mdc` |
+
+When both could apply, `todo_cli` wins for docstrings (English, not Persian).
+
+## Verification
+
+After implementation, run the test command from the applicable rule (e.g. `.venv/bin/pytest todo_cli/` for `todo_cli` changes).

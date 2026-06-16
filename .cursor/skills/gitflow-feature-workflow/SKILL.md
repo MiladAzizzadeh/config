@@ -3,9 +3,10 @@ name: gitflow-feature-workflow
 description: >-
   Delivers features using Git Flow and Conventional Commits: bootstraps git
   if needed, branches from develop, implements with tests, runs the project's
-  test suite, debugs failures, and requests approval before squash merge to
-  develop. Use when implementing a feature, adding functionality, or developing
-  new behavior in any project.
+  test suite, debugs failures (pytest-fixer for todo_cli), runs todo-reviewer
+  before merge when todo_cli changes, and requests approval before squash merge
+  to develop. Use when implementing a feature, adding functionality, or
+  developing new behavior in any project.
 ---
 
 # Gitflow Feature Workflow
@@ -31,7 +32,8 @@ Feature Progress:
 - [ ] Create feature branch from develop
 - [ ] Implement feature + tests
 - [ ] Commit at logical checkpoints (Conventional Commits)
-- [ ] Run test suite — all pass
+- [ ] Run test suite — all pass (use pytest-fixer for todo_cli failures)
+- [ ] Code review — todo-reviewer when todo_cli/ changed; fix critical items
 - [ ] Report merge-ready summary and ask user for approval
 - [ ] Squash merge into develop (only after approval)
 - [ ] Delete feature branch
@@ -150,7 +152,16 @@ npm test
 go test ./...
 ```
 
-**If tests fail:**
+**If tests fail in `todo_cli/`** (pytest on that package):
+
+1. Launch the **`pytest-fixer`** subagent via the Task tool (`subagent_type="pytest-fixer"`).
+2. Let it run `.venv/bin/pytest todo_cli/ -v`, apply minimal fixes, and re-run until green.
+3. Commit fixes with `fix(<scope>): ...` or `test(<scope>): ...` at logical checkpoints.
+4. Re-run the scoped test command yourself to confirm, then proceed.
+
+Do **not** manually debug `todo_cli` pytest failures unless the subagent is unavailable or fails to resolve the issue.
+
+**If tests fail elsewhere** (not `todo_cli/`):
 
 1. Read the failure output carefully.
 2. Fix the root cause (code or test).
@@ -160,9 +171,21 @@ go test ./...
 
 **If stuck after 3 fix attempts with no progress**, stop and report: what fails, what you tried, and what you need from the user.
 
-**If tests pass**, proceed to merge gate.
+**If tests pass**, proceed to Step 6 (code review when applicable), then merge gate.
 
-## Step 6: Merge Gate (User Approval Required)
+## Step 6: Code Review (`todo_cli/` only)
+
+When the feature branch touches files under `todo_cli/`:
+
+1. Launch the **`todo-reviewer`** subagent via the Task tool (`subagent_type="todo-reviewer"`, `readonly=true`).
+2. Pass the changed file paths and a short summary of what the feature does.
+3. Read the review output. Fix every **critical** item before merge gate.
+4. Address **warning** items when practical; **info** items are optional.
+5. Re-run `.venv/bin/pytest todo_cli/ -v` after any fix from the review.
+
+Skip this step when the branch does not change `todo_cli/`.
+
+## Step 7: Merge Gate (User Approval Required)
 
 Do **not** merge yet. Present a summary and ask explicitly:
 
@@ -183,6 +206,9 @@ Do **not** merge yet. Present a summary and ask explicitly:
 - Command: `<test command>`
 - Result: all passed
 
+### Review
+- <only when todo_cli changed: todo-reviewer summary and resolution of critical/warning items>
+
 ### Proposed squash commit message
 feat(<scope>): <summary of entire feature>
 
@@ -191,7 +217,9 @@ Approve squash merge into develop? (yes/no)
 
 Wait for explicit approval. If declined, stop and keep the branch.
 
-## Step 7: Squash Merge (after approval only)
+Include a **Review** subsection when `todo-reviewer` ran (summary of critical/warning items and how they were resolved).
+
+## Step 8: Squash Merge (after approval only)
 
 ```bash
 git checkout develop
