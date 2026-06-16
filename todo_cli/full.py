@@ -1,20 +1,26 @@
 """Interactive Todo CLI with a text menu."""
 
-from todo_cli.tasks import add_task, delete_task, list_tasks, mark_done
+from todo_cli.tasks import MAX_PRIORITY, MIN_PRIORITY, add_task, delete_task, list_tasks, mark_done, set_priority
 
 
 def main() -> None:
-    """Run the interactive add/list/done/delete/exit menu loop."""
+    """Run the interactive add/list/done/delete/priority/exit menu loop."""
     while True:
         print("1. افزودن تسک")
         print("2. لیست تسک‌ها")
         print("3. علامت‌زدن تسک به انجام‌شده")
         print("4. حذف تسک")
-        print("5. خروج")
+        print("5. تغییر اولویت تسک")
+        print("6. خروج")
         choice = input("انتخاب کنید: ")
         if choice == "1":
             try:
-                add_task(input("عنوان تسک: "))
+                title = input("عنوان تسک: ")
+                priority_input = input(
+                    f"اولویت ({MIN_PRIORITY} کم — {MAX_PRIORITY} زیاد، Enter برای 3): "
+                )
+                priority = int(priority_input) if priority_input.strip() else 3
+                add_task(title, priority=priority)
             except ValueError as exc:
                 print(f"خطا: {exc}")
         elif choice == "2":
@@ -24,7 +30,7 @@ def main() -> None:
             else:
                 for task in tasks:
                     status = "✓" if task["done"] else " "
-                    print(f"[{task['id']}] {status} {task['title']}")
+                    print(f"[{task['id']}] P{task['priority']} {status} {task['title']}")
         elif choice == "3":
             try:
                 task_id = int(input("شناسه تسک: "))
@@ -44,6 +50,19 @@ def main() -> None:
             except ValueError:
                 print("شناسه نامعتبر است.")
         elif choice == "5":
+            try:
+                task_id = int(input("شناسه تسک: "))
+                priority = int(input(f"اولویت جدید ({MIN_PRIORITY}-{MAX_PRIORITY}): "))
+                if set_priority(task_id, priority):
+                    print(f"اولویت تسک {task_id} به {priority} تغییر کرد.")
+                else:
+                    print(f"تسک {task_id} پیدا نشد.")
+            except ValueError as exc:
+                if str(exc).startswith("priority must be"):
+                    print(f"خطا: {exc}")
+                else:
+                    print("ورودی نامعتبر است.")
+        elif choice == "6":
             break
         else:
             print("انتخاب نامعتبر است.")

@@ -2,21 +2,44 @@
 
 import argparse
 
-from todo_cli.tasks import add_task, delete_task, list_tasks, mark_done
+from todo_cli.tasks import (
+    MAX_PRIORITY,
+    MIN_PRIORITY,
+    add_task,
+    delete_task,
+    list_tasks,
+    mark_done,
+    set_priority,
+)
 
 
 def main() -> None:
-    """Parse CLI arguments and run add, list, done, or delete commands."""
+    """Parse CLI arguments and run add, list, done, delete, or priority commands."""
     parser = argparse.ArgumentParser(description="Todo CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     add_parser = sub.add_parser("add", help="افزودن تسک")
     add_parser.add_argument("title", help="عنوان تسک")
+    add_parser.add_argument(
+        "--priority",
+        "-p",
+        type=int,
+        default=3,
+        help=f"اولویت تسک ({MIN_PRIORITY} کم — {MAX_PRIORITY} زیاد)",
+    )
 
     sub.add_parser("list", help="لیست تسک‌ها")
 
     done_parser = sub.add_parser("done", help="علامت‌زدن تسک به done")
     done_parser.add_argument("task_id", type=int, help="شناسه تسک")
+
+    priority_parser = sub.add_parser("priority", help="تغییر اولویت تسک")
+    priority_parser.add_argument("task_id", type=int, help="شناسه تسک")
+    priority_parser.add_argument(
+        "priority",
+        type=int,
+        help=f"اولویت جدید ({MIN_PRIORITY} کم — {MAX_PRIORITY} زیاد)",
+    )
 
     delete_parser = sub.add_parser("delete", help="حذف تسک")
     delete_parser.add_argument("task_id", type=int, help="شناسه تسک")
@@ -25,11 +48,11 @@ def main() -> None:
 
     if args.command == "add":
         try:
-            task = add_task(args.title)
+            task = add_task(args.title, priority=args.priority)
         except ValueError as exc:
             print(f"خطا: {exc}")
             return
-        print(f"اضافه شد: [{task['id']}] {task['title']}")
+        print(f"اضافه شد: [{task['id']}] P{task['priority']} {task['title']}")
     elif args.command == "list":
         tasks = list_tasks()
         if not tasks:
@@ -37,10 +60,20 @@ def main() -> None:
             return
         for task in tasks:
             status = "✓" if task["done"] else " "
-            print(f"[{task['id']}] {status} {task['title']}")
+            print(f"[{task['id']}] P{task['priority']} {status} {task['title']}")
     elif args.command == "done":
         if mark_done(args.task_id):
             print(f"تسک {args.task_id} انجام شد.")
+        else:
+            print(f"تسک {args.task_id} پیدا نشد.")
+    elif args.command == "priority":
+        try:
+            updated = set_priority(args.task_id, args.priority)
+        except ValueError as exc:
+            print(f"خطا: {exc}")
+            return
+        if updated:
+            print(f"اولویت تسک {args.task_id} به {args.priority} تغییر کرد.")
         else:
             print(f"تسک {args.task_id} پیدا نشد.")
     elif args.command == "delete":

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import Literal, TypedDict
+
+Priority = Literal[1, 2, 3, 4, 5]
+DEFAULT_PRIORITY: Priority = 3
+MIN_PRIORITY = 1
+MAX_PRIORITY = 5
 
 
 class Task(TypedDict):
@@ -11,27 +16,42 @@ class Task(TypedDict):
     id: int
     title: str
     done: bool
+    priority: Priority
 
 
 _tasks: list[Task] = []
 _next_id = 1
 
 
-def add_task(title: str) -> Task:
-    """Add a new task with the given title and return it."""
+def _validate_priority(priority: int) -> Priority:
+    """Return priority if it is between 1 and 5; otherwise raise ValueError."""
+    if not MIN_PRIORITY <= priority <= MAX_PRIORITY:
+        raise ValueError(f"priority must be between {MIN_PRIORITY} and {MAX_PRIORITY}")
+    return priority  # type: ignore[return-value]
+
+
+def add_task(title: str, priority: int = DEFAULT_PRIORITY) -> Task:
+    """Add a new task with the given title and priority and return it."""
     global _next_id
     cleaned_title = title.strip()
     if not cleaned_title:
         raise ValueError("title must not be empty")
-    task: Task = {"id": _next_id, "title": cleaned_title, "done": False}
+    validated_priority = _validate_priority(priority)
+    task: Task = {
+        "id": _next_id,
+        "title": cleaned_title,
+        "done": False,
+        "priority": validated_priority,
+    }
     _tasks.append(task)
     _next_id += 1
     return task
 
 
 def list_tasks() -> list[Task]:
-    """Return a shallow copy of each task so callers cannot mutate internal state."""
-    return [task.copy() for task in _tasks]
+    """Return tasks sorted by priority (high to low), then by id."""
+    sorted_tasks = sorted(_tasks, key=lambda task: (-task["priority"], task["id"]))
+    return [task.copy() for task in sorted_tasks]
 
 
 def mark_done(task_id: int) -> bool:
@@ -39,6 +59,16 @@ def mark_done(task_id: int) -> bool:
     for task in _tasks:
         if task["id"] == task_id:
             task["done"] = True
+            return True
+    return False
+
+
+def set_priority(task_id: int, priority: int) -> bool:
+    """Update the priority of the task with the given id; return False if not found."""
+    validated_priority = _validate_priority(priority)
+    for task in _tasks:
+        if task["id"] == task_id:
+            task["priority"] = validated_priority
             return True
     return False
 

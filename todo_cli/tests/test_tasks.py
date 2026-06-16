@@ -2,7 +2,14 @@
 
 import pytest
 
-from todo_cli.tasks import add_task, delete_task, list_tasks, mark_done, reset_tasks
+from todo_cli.tasks import (
+    add_task,
+    delete_task,
+    list_tasks,
+    mark_done,
+    reset_tasks,
+    set_priority,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -14,19 +21,70 @@ def _clean_state():
 
 
 def test_add_task():
-    """New tasks have id, title, and done=False."""
+    """New tasks have id, title, done=False, and default priority 3."""
     task = add_task("buy milk")
-    assert task == {"id": 1, "title": "buy milk", "done": False}
+    assert task == {"id": 1, "title": "buy milk", "done": False, "priority": 3}
+
+
+def test_add_task_with_priority():
+    """add_task stores the given priority when valid."""
+    task = add_task("urgent work", priority=5)
+    assert task["priority"] == 5
+
+
+def test_add_task_rejects_invalid_priority():
+    """add_task raises ValueError for priority outside 1-5."""
+    with pytest.raises(ValueError, match="priority must be between 1 and 5"):
+        add_task("work", priority=0)
+    with pytest.raises(ValueError, match="priority must be between 1 and 5"):
+        add_task("work", priority=6)
 
 
 def test_list_tasks():
-    """list_tasks returns all added tasks in order."""
-    add_task("first")
-    add_task("second")
+    """list_tasks returns all added tasks sorted by priority descending."""
+    add_task("first", priority=1)
+    add_task("second", priority=3)
     tasks = list_tasks()
     assert len(tasks) == 2
-    assert tasks[0]["title"] == "first"
-    assert tasks[1]["title"] == "second"
+    assert tasks[0]["title"] == "second"
+    assert tasks[1]["title"] == "first"
+
+
+def test_list_tasks_sorts_by_priority():
+    """list_tasks orders tasks by priority high to low, then by id."""
+    add_task("low", priority=1)
+    add_task("high", priority=5)
+    add_task("medium", priority=3)
+    titles = [task["title"] for task in list_tasks()]
+    assert titles == ["high", "medium", "low"]
+
+
+def test_list_tasks_same_priority_sorted_by_id():
+    """Tasks with equal priority are ordered by id ascending."""
+    add_task("first", priority=2)
+    add_task("second", priority=2)
+    titles = [task["title"] for task in list_tasks()]
+    assert titles == ["first", "second"]
+
+
+def test_set_priority_valid():
+    """set_priority updates priority for an existing task."""
+    add_task("work")
+    assert set_priority(1, 4) is True
+    assert list_tasks()[0]["priority"] == 4
+
+
+def test_set_priority_invalid_id():
+    """set_priority returns False when the id does not exist."""
+    add_task("work")
+    assert set_priority(999, 4) is False
+
+
+def test_set_priority_rejects_invalid_value():
+    """set_priority raises ValueError for priority outside 1-5."""
+    add_task("work")
+    with pytest.raises(ValueError, match="priority must be between 1 and 5"):
+        set_priority(1, 10)
 
 
 def test_mark_done_valid():
