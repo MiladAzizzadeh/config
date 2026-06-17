@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "/home/milad/.nvm/versions/node/v20.19.2/bin/node",
+      "args": [
+        "/home/milad/Desktop/Project/Personal/config/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+        "/home/milad/Desktop/Project/Personal/config/sandbox"
+      ]
+    },
+    "sqlite": {
+      "command": "/home/milad/.nvm/versions/node/v20.19.2/bin/node",
+      "args": [
+        "/home/milad/Desktop/Project/Personal/config/node_modules/mcp-server-sqlite-npx/dist/index.js",
+        "/home/milad/Desktop/Project/Personal/config/data/todos.db"
+      ]
+    },
+    "github": {
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/github-mcp.sh"
+      ]
+    },
+    "todo": {
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/todo-mcp.sh"
+      ]
+    }
+  }
+}

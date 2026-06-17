@@ -1,1 +1,2 @@
 pytest>=8.0
+mcp[cli]>=1.28
