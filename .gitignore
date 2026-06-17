@@ -7,3 +7,6 @@ node_modules/
 
 .env
 mcp.local.json
+
+# Local SQLite data for MCP (bootstrap with scripts/init-todos-db.sh)
+data/*.db

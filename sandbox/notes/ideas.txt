@@ -1,0 +1,3 @@
+یادگیری MCP با filesystem محدود به sandbox
+تمرین خواندن و نوشتن فایل از طریق Agent
+افزودن خط جدید با ابزار edit_file در MCP
