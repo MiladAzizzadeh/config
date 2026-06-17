@@ -49,6 +49,14 @@ def list_tasks_message() -> str:
     return serialize_tasks(list_tasks())
 
 
+def task_stats_message() -> str:
+    """Return done vs pending counts as a JSON object string."""
+    tasks = list_tasks()
+    done = sum(1 for task in tasks if task["done"])
+    pending = len(tasks) - done
+    return json.dumps({"done": done, "pending": pending, "total": len(tasks)})
+
+
 def mark_done_message(task_id: int) -> str:
     """Mark a task done and return a status message."""
     if mark_done(task_id):
@@ -100,6 +108,12 @@ def todo_add(title: str, priority: int = DEFAULT_PRIORITY) -> str:
 def todo_list() -> str:
     """List all todo tasks sorted by priority (high to low), then by id."""
     return list_tasks_message()
+
+
+@mcp.tool()
+def todo_stats() -> str:
+    """Return counts of done vs pending tasks."""
+    return task_stats_message()
 
 
 @mcp.tool()

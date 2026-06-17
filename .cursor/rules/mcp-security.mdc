@@ -1,0 +1,11 @@
+---
+description: MCP secrets — never commit tokens; use env vars or .env wrappers
+alwaysApply: true
+---
+
+# MCP Security
+
+- **Never** put API keys, PATs, or passwords in `.cursor/mcp.json` or commit them to git.
+- Prefer `${env:VAR}` in `mcp.json`, or a wrapper script that loads `.env` (see `scripts/github-mcp.sh`).
+- Keep secrets in `.env` (from `.env.example`); ensure `.env` and `mcp.local.json` stay in `.gitignore`.
+- Before committing MCP config, grep for `ghp_`, `gho_`, `sk-`, and bare token strings.

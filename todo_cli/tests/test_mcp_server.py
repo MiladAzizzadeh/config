@@ -12,6 +12,7 @@ from todo_cli.mcp_server import (
     rename_task_message,
     serialize_task,
     set_priority_message,
+    task_stats_message,
 )
 from todo_cli.tasks import add_task, reset_tasks
 
@@ -63,6 +64,27 @@ def test_list_tasks_message_sorted() -> None:
     add_task("high", priority=5)
     payload = json.loads(list_tasks_message())
     assert [task["title"] for task in payload] == ["high", "low"]
+
+
+def test_task_stats_message_empty() -> None:
+    """task_stats_message reports zero counts when there are no tasks."""
+    assert json.loads(task_stats_message()) == {
+        "done": 0,
+        "pending": 0,
+        "total": 0,
+    }
+
+
+def test_task_stats_message_counts() -> None:
+    """task_stats_message separates done and pending tasks."""
+    add_task("open")
+    add_task("closed")
+    mark_done_message(2)
+    assert json.loads(task_stats_message()) == {
+        "done": 1,
+        "pending": 1,
+        "total": 2,
+    }
 
 
 def test_mark_done_message() -> None:
