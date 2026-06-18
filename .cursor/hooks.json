@@ -5,6 +5,19 @@
       {
         "command": ".cursor/hooks/log-mcp-call.sh"
       }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/approve-curl-wget.sh",
+        "matcher": "curl|wget",
+        "failClosed": true
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/pytest-hint-after-edit.sh",
+        "matcher": "Write|StrReplace"
+      }
     ]
   }
 }
