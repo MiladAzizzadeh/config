@@ -34,7 +34,17 @@ def main() -> None:
             except ValueError as exc:
                 print(f"خطا: {exc}")
         elif choice == "2":
-            tasks = list_tasks()
+            print("1. همه")
+            print("2. فقط باز")
+            print("3. فقط انجام‌شده")
+            filter_choice = input("فیلتر لیست: ")
+            if filter_choice == "2":
+                status = "pending"
+            elif filter_choice == "3":
+                status = "done"
+            else:
+                status = "all"
+            tasks = list_tasks(status=status)
             if not tasks:
                 print("تسکی نیست.")
             else:

@@ -29,7 +29,10 @@ def main() -> None:
         help=f"اولویت تسک ({MIN_PRIORITY} کم — {MAX_PRIORITY} زیاد)",
     )
 
-    sub.add_parser("list", help="لیست تسک‌ها")
+    list_parser = sub.add_parser("list", help="لیست تسک‌ها")
+    list_filter = list_parser.add_mutually_exclusive_group()
+    list_filter.add_argument("--pending", action="store_true", help="فقط تسک‌های باز")
+    list_filter.add_argument("--done", action="store_true", help="فقط تسک‌های انجام‌شده")
 
     done_parser = sub.add_parser("done", help="علامت‌زدن تسک به done")
     done_parser.add_argument("task_id", type=int, help="شناسه تسک")
@@ -59,7 +62,13 @@ def main() -> None:
             return
         print(f"اضافه شد: [{task['id']}] P{task['priority']} {task['title']}")
     elif args.command == "list":
-        tasks = list_tasks()
+        if args.pending:
+            status = "pending"
+        elif args.done:
+            status = "done"
+        else:
+            status = "all"
+        tasks = list_tasks(status=status)
         if not tasks:
             print("تسکی نیست.")
             return

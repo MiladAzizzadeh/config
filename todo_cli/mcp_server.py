@@ -9,6 +9,7 @@ from mcp.server.fastmcp import FastMCP
 from todo_cli.tasks import (
     DEFAULT_PRIORITY,
     Task,
+    TaskStatus,
     add_task,
     delete_task,
     list_tasks,
@@ -44,9 +45,9 @@ def add_task_message(title: str, priority: int = DEFAULT_PRIORITY) -> str:
     return json.dumps(serialize_task(task), ensure_ascii=False)
 
 
-def list_tasks_message() -> str:
-    """Return all tasks as a JSON array string."""
-    return serialize_tasks(list_tasks())
+def list_tasks_message(status: TaskStatus = "all") -> str:
+    """Return tasks as a JSON array string, optionally filtered by status."""
+    return serialize_tasks(list_tasks(status=status))
 
 
 def task_stats_message() -> str:
@@ -105,9 +106,13 @@ def todo_add(title: str, priority: int = DEFAULT_PRIORITY) -> str:
 
 
 @mcp.tool()
-def todo_list() -> str:
-    """List all todo tasks sorted by priority (high to low), then by id."""
-    return list_tasks_message()
+def todo_list(status: TaskStatus = "all") -> str:
+    """List todo tasks sorted by priority (high to low), then by id.
+
+    Args:
+        status: Filter by task status: all, pending, or done. Defaults to all.
+    """
+    return list_tasks_message(status)
 
 
 @mcp.tool()

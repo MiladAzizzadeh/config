@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal, TypedDict
 
 Priority = Literal[1, 2, 3, 4, 5]
+TaskStatus = Literal["all", "pending", "done"]
 DEFAULT_PRIORITY: Priority = 3
 MIN_PRIORITY = 1
 MAX_PRIORITY = 5
@@ -48,9 +49,15 @@ def add_task(title: str, priority: int = DEFAULT_PRIORITY) -> Task:
     return task
 
 
-def list_tasks() -> list[Task]:
-    """Return tasks sorted by priority (high to low), then by id."""
-    sorted_tasks = sorted(_tasks, key=lambda task: (-task["priority"], task["id"]))
+def list_tasks(*, status: TaskStatus = "all") -> list[Task]:
+    """Return tasks filtered by status, sorted by priority (high to low), then by id."""
+    if status == "pending":
+        filtered = [task for task in _tasks if not task["done"]]
+    elif status == "done":
+        filtered = [task for task in _tasks if task["done"]]
+    else:
+        filtered = _tasks
+    sorted_tasks = sorted(filtered, key=lambda task: (-task["priority"], task["id"]))
     return [task.copy() for task in sorted_tasks]
 
 

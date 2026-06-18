@@ -175,3 +175,40 @@ def test_list_tasks_returns_independent_copies():
     tasks = list_tasks()
     tasks[0]["title"] = "changed"
     assert list_tasks()[0]["title"] == "work"
+
+
+def test_list_tasks_pending_filter():
+    """list_tasks with status=pending returns only open tasks."""
+    add_task("open", priority=5)
+    add_task("closed", priority=1)
+    mark_done(2)
+    titles = [task["title"] for task in list_tasks(status="pending")]
+    assert titles == ["open"]
+
+
+def test_list_tasks_done_filter():
+    """list_tasks with status=done returns only completed tasks."""
+    add_task("open")
+    add_task("closed", priority=5)
+    mark_done(2)
+    titles = [task["title"] for task in list_tasks(status="done")]
+    assert titles == ["closed"]
+
+
+def test_list_tasks_all_is_default():
+    """list_tasks without status returns every task."""
+    add_task("open")
+    add_task("closed")
+    mark_done(2)
+    assert len(list_tasks()) == 2
+    assert len(list_tasks(status="all")) == 2
+
+
+def test_list_tasks_filter_preserves_priority_sort():
+    """Filtered list_tasks keeps priority descending order."""
+    add_task("low open", priority=1)
+    add_task("high open", priority=5)
+    add_task("medium done", priority=3)
+    mark_done(3)
+    titles = [task["title"] for task in list_tasks(status="pending")]
+    assert titles == ["high open", "low open"]

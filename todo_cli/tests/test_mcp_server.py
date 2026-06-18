@@ -66,6 +66,24 @@ def test_list_tasks_message_sorted() -> None:
     assert [task["title"] for task in payload] == ["high", "low"]
 
 
+def test_list_tasks_message_pending_filter() -> None:
+    """list_tasks_message with status=pending returns only open tasks."""
+    add_task("open")
+    add_task("closed")
+    mark_done_message(2)
+    payload = json.loads(list_tasks_message("pending"))
+    assert [task["title"] for task in payload] == ["open"]
+
+
+def test_list_tasks_message_done_filter() -> None:
+    """list_tasks_message with status=done returns only completed tasks."""
+    add_task("open")
+    add_task("closed")
+    mark_done_message(2)
+    payload = json.loads(list_tasks_message("done"))
+    assert [task["title"] for task in payload] == ["closed"]
+
+
 def test_task_stats_message_empty() -> None:
     """task_stats_message reports zero counts when there are no tasks."""
     assert json.loads(task_stats_message()) == {
